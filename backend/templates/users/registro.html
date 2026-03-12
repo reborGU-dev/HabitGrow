@@ -4,105 +4,174 @@
 {% block title %}Registro - HabitGrow{% endblock %}
 
 {% block content %}
-    <div class="header">
-        <div class="emoji">🌱</div>
-        <h1>Únete a HabitGrow</h1>
-        <p>Crea tu cuenta y comienza a cultivar buenos hábitos</p>
+<style>
+    :root {
+        --primary-color: #2e7d32; /* Verde naturaleza */
+        --primary-hover: #1b5e20;
+        --bg-color: #f4f7f6;
+        --card-bg: #ffffff;
+        --text-main: #333333;
+        --text-muted: #666666;
+        --error-color: #d32f2f;
+    }
+
+    .registro-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .registro-card {
+        background: var(--card-bg);
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        width: 100%;
+        max-width: 450px;
+    }
+
+    .registro-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .registro-header .emoji {
+        font-size: 3rem;
+        margin-bottom: 10px;
+        display: inline-block;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+
+    .registro-header h1 {
+        color: var(--primary-color);
+        font-size: 1.8rem;
+        margin: 0 0 5px;
+    }
+
+    .registro-header p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-main);
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    /* Estilizando los inputs autogenerados por Django */
+    .form-group input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus {
+        border-color: var(--primary-color);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+    }
+
+    .help-text {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-top: 5px;
+    }
+
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 5px 0 0;
+        color: var(--error-color);
+        font-size: 0.85rem;
+    }
+
+    .btn-submit {
+        width: 100%;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        margin-top: 10px;
+    }
+
+    .btn-submit:hover {
+        background-color: var(--primary-hover);
+    }
+
+    .registro-footer {
+        text-align: center;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+</style>
+
+<div class="registro-container">
+    <div class="registro-card">
+        <div class="registro-header">
+            <div class="emoji">🌱</div>
+            <h1>Únete a HabitGrow</h1>
+            <p>Crea tu cuenta y comienza a cultivar buenos hábitos</p>
+        </div>
+        
+        <form method="post" novalidate>
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    
+                    {{ field }} {% if field.help_text %}
+                        <small class="help-text">{{ field.help_text }}</small>
+                    {% endif %}
+                    
+                    {% if field.errors %}
+                        <ul class="errorlist">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn-submit">Crear Cuenta</button>
+        </form>
+        
+        <div class="registro-footer">
+            <p>Al registrarte, obtendrás tu propia mascota virtual 🌿</p>
+        </div>
     </div>
-    
-    {% if messages %}
-    <div class="messages">
-        {% for message in messages %}
-        <div class="message {{ message.tags }}">
-            {{ message }}
-        </div>
-        {% endfor %}
-    </div>
-    {% endif %}
-    
-    <form method="post" novalidate>
-        {% csrf_token %}
-        
-        {% if form.non_field_errors %}
-        <div class="non-field-errors">
-            {{ form.non_field_errors }}
-        </div>
-        {% endif %}
-        
-        <div class="form-group">
-            <label for="{{ form.username.id_for_label }}">
-                {{ form.username.label }}
-            </label>
-            {{ form.username }}
-            {% if form.username.help_text %}
-            <small class="help-text">{{ form.username.help_text }}</small>
-            {% endif %}
-            {% if form.username.errors %}
-            <ul class="errorlist">
-                {% for error in form.username.errors %}
-                <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-        </div>
-        
-        <div class="form-group">
-            <label for="{{ form.email.id_for_label }}">
-                {{ form.email.label }}
-            </label>
-            {{ form.email }}
-            {% if form.email.help_text %}
-            <small class="help-text">{{ form.email.help_text }}</small>
-            {% endif %}
-            {% if form.email.errors %}
-            <ul class="errorlist">
-                {% for error in form.email.errors %}
-                <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-        </div>
-        
-        <div class="form-group">
-            <label for="{{ form.password1.id_for_label }}">
-                {{ form.password1.label }}
-            </label>
-            {{ form.password1 }}
-            {% if form.password1.help_text %}
-            <small class="help-text">{{ form.password1.help_text }}</small>
-            {% endif %}
-            {% if form.password1.errors %}
-            <ul class="errorlist">
-                {% for error in form.password1.errors %}
-                <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-        </div>
-        
-        <div class="form-group">
-            <label for="{{ form.password2.id_for_label }}">
-                {{ form.password2.label }}
-            </label>
-            {{ form.password2 }}
-            {% if form.password2.help_text %}
-            <small class="help-text">{{ form.password2.help_text }}</small>
-            {% endif %}
-            {% if form.password2.errors %}
-            <ul class="errorlist">
-                {% for error in form.password2.errors %}
-                <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-        </div>
-        
-        <button type="submit" class="btn-submit">
-            Crear Cuenta
-        </button>
-    </form>
-    
-    <div class="footer">
-        <p>Al registrarte, obtendrás tu propia mascota virtual 🌿</p>
-    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 {% endblock %}
