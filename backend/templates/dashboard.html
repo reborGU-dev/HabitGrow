@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitGrow - Mi Progreso</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+
+    <nav class="bg-white shadow-sm border-b border-gray-200 px-6 py-4 flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-green-600 tracking-tight">HabitGrow 🌱</h1>
+        
+        <div x-data="{ open: false }" class="relative">
+            <button @click="open = !open" class="flex items-center space-x-2 focus:outline-none">
+                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center border border-green-200">
+                    <span class="text-green-700 font-bold">U</span>
+                </div>
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+
+            <div x-show="open" ...>
+                <a href="{% url 'crear_habito' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-green-50">
+                    ✨ Crear Nuevo Hábito
+                </a>
+                <a href="{% url 'jardin' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-green-50 border-t">
+                    🏡 Ir a Mi Jardín
+                </a>
+                </div>
+                </a>
+                <a href="{% url 'logout' %}" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition border-t border-gray-100">
+                    Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto p-6">
+        
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 mb-8 text-center">
+            <h2 class="text-lg font-medium text-gray-500 mb-4">Estado de tu Planta</h2>
+            
+                <div class="w-48 h-48 mx-auto bg-{{ estado.color }}-50 rounded-full flex items-center justify-center border-4 border-{{ estado.color }}-200">
+                    <span class="text-6xl">{{ estado.emoji }}</span> 
+                </div>
+
+                <div class="inline-flex items-center px-4 py-1 rounded-full bg-{{ estado.color }}-100 text-{{ estado.color }}-700 font-semibold text-sm">
+                    <span class="w-2 h-2 bg-{{ estado.color }}-500 rounded-full mr-2"></span>
+                    Estado: {{ estado.label }}
+                </div>
+            <p class="mt-4 text-gray-600 italic">"¡Tu constancia está haciendo que todo florezca!"</p>
+        </section>
+
+        <section>
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-800">Tareas del día</h3>
+                <span class="text-sm text-gray-500 font-medium">17 de Marzo, 2026</span>
+            </div>
+
+                <div class="space-y-4">
+                    {% for habito in habitos %}
+                    <div class="flex items-center p-4 bg-white border border-gray-200 rounded-xl hover:shadow-md transition">
+                        <input type="checkbox" {% if habito.completed %} checked {% endif %} 
+                            class="w-6 h-6 rounded border-gray-300 text-green-600 focus:ring-green-500">
+                        <div class="ml-4">
+                            <h4 class="font-semibold text-gray-800">{{ habito.name }}</h4>
+                            <p class="text-xs text-gray-500">{{ habito.category }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-center text-gray-500">Aún no tienes hábitos creados. ¡Empieza hoy!</p>
+                    {% endfor %}
+                </div>
+
+                <div class="flex items-center p-4 bg-white border border-gray-200 rounded-xl hover:shadow-md transition">
+                    <input type="checkbox" class="w-6 h-6 rounded border-gray-300 text-green-600 focus:ring-green-500">
+                    <div class="ml-4">
+                        <h4 class="font-semibold text-gray-800">Meditación 10 min</h4>
+                        <p class="text-xs text-gray-500">Mental</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

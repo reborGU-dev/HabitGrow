@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'drf_spectacular',
     'django_filters',
+    'import_export',
     
     # Local apps
     'users.apps.UsersConfig',
@@ -134,8 +135,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'static'
+STATICFILES_DIRS = [BASE_DIR / 'staticfiles']
 
 # Configuración de archivos multimedia (uploads de usuarios)
 # Las fotos de perfil y otros archivos subidos se almacenan aquí
@@ -198,3 +199,7 @@ REDIS_URL = f'redis://{REDIS_HOST}:{REDIS_PORT}/0'
 # Celery Configuration (configurado pero no implementado aún)
 CELERY_BROKER_URL = REDIS_URL
 CELERY_RESULT_BACKEND = REDIS_URL
+
+#A donde redirigir despues de un inicio de sesion exitoso
+LOGIN_REDIRECT_URL = 'dashboard/'
+LOGOUT_REDIRECT_URL = 'login/'

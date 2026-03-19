@@ -122,3 +122,64 @@ class DashboardViewSet(viewsets.ViewSet):
             'recent_logs': recent_logs_data,
             'stats': stats
         })
+    
+
+from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from habits.models import Habit  # Asegúrate de que el modelo se llame así
+
+@login_required
+def dashboard_view(request):
+    """
+    Esta vista se encarga de recolectar los hábitos del usuario 
+    y calcular el estado de salud de su planta.
+    """
+    # 1. Obtenemos los hábitos del usuario actual
+    habitos = Habit.objects.filter(user=request.user)
+    
+    # 2. Lógica simple para el estado de la planta
+    # (En un futuro, esto puede ser una consulta más compleja a HabitLog)
+    total_habitos = habitos.count()
+    completados = habitos.filter(activo=True).count()
+    
+    # Calculamos un porcentaje de salud (evitando división por cero)
+    salud_porcentaje = (completados / total_habitos * 100) if total_habitos > 0 else 0
+    
+    # Definimos el estado visual
+    if salud_porcentaje >= 80:
+        estado_planta = {"label": "Saludable", "color": "green", "emoji": "🌳"}
+    elif salud_porcentaje >= 50:
+        estado_planta = {"label": "Intermedio", "color": "yellow", "emoji": "🌿"}
+    else:
+        estado_planta = {"label": "Necesita Cuidado", "color": "red", "emoji": "🥀"}
+
+    # 3. Enviamos todo al template mediante el "contexto"
+    context = {
+        'habitos': habitos,
+        'estado': estado_planta,
+        'salud_nro': salud_porcentaje
+    }
+    
+    return render(request, 'dashboard.html', context)
+
+from django.shortcuts import render, redirect
+from .forms import HabitForm, HabitForm # Necesitaremos crear este archivo
+
+@login_required
+def crear_habito_view(request):
+    if request.method == 'POST':
+        form = HabitForm(request.POST)
+        if form.is_valid():
+            habito = form.save(commit=False)
+            habito.user = request.user  # Asignamos el hábito al usuario actual
+            habito.save()
+            return redirect('dashboard') # Volvemos al dashboard tras guardar
+    else:
+        form = HabitForm()
+    
+    return render(request, 'crear_habito.html', {'form': form})
+
+@login_required
+def jardin_view(request):
+    # Aquí luego traeremos todas las plantas históricas
+    return render(request, 'jardin.html')
